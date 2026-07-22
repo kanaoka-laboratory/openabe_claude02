@@ -1,5 +1,7 @@
 # Documentation Evidence Map
 
+*[日本語](DOCUMENTATION_EVIDENCE.ja.md)*
+
 Purpose: for every non-obvious claim made in `docs/`, `examples/`, and the
 other root-level companion documents, show exactly where it came from.
 "Unconfirmed" means the claim is presented in the documentation as

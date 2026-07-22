@@ -1,5 +1,7 @@
 # Testing and Verification
 
+*[日本語](../ja/testing-and-verification.md)*
+
 None of this requires production credentials or a network — every test
 described below runs against locally-generated keys/parameters.
 

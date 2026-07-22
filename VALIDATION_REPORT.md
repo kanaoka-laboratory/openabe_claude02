@@ -1,5 +1,7 @@
 # Validation Report
 
+*[日本語](VALIDATION_REPORT.ja.md)*
+
 | | |
 |---|---|
 | Repository | `openabe_claude02` |
@@ -178,15 +180,15 @@ a newer compiler — not conclusively determined in this pass).
 **This is the single most important result of this validation pass**: it
 would not have been found by code review alone (the calling code is
 correct by inspection), only by actually building and executing the
-software, which is why `docs/use-case-guide.md` (UC3) and
+software, which is why `docs/en/use-case-guide.md` (UC3) and
 `examples/README.md` now carry prominent warnings against relying on
 `OpenPKEContext` without independently confirming it on the target
 deployment toolchain.
 
 ## Finding: `role=value`-style attribute syntax is a parser error, not a usability nit — reproduced and fixed
 
-An earlier draft of this documentation pass's own `docs/use-case-guide.md`,
-`docs/index.md`, `docs/concepts-and-roles.md`, and
+An earlier draft of this documentation pass's own `docs/en/use-case-guide.md`,
+`docs/en/index.md`, `docs/en/concepts-and-roles.md`, and
 `examples/test_persist.cpp` used `role=doctor`/`dept=cardiology`-style
 attribute strings. Running the actual code surfaced:
 ```
@@ -197,12 +199,12 @@ Root cause (confirmed against `src/zparser.yy`/`src/zscanner.ll`): `=` is
 grammar-reserved for `name=NUMBER` (or a date-range form); a non-numeric
 value after `=` is a syntax error. The fix (`:` instead of `=` for
 string-valued attributes, e.g. `role:doctor`) was applied across all
-affected `docs/*.md` files and `examples/test_persist.cpp`, and
+affected `docs/en/*.md` files and `examples/test_persist.cpp`, and
 **`test_persist` was rebuilt and re-run to confirm the fix works**
 (see transcript above — full export/import/decrypt round trip now
 succeeds). This is also recorded as `API_USABILITY_GAPS.md` finding 7
 (the error message itself gives no hint toward the fix) and
-`docs/parameters-and-algorithms.md`/`docs/troubleshooting.md` now state
+`docs/en/parameters-and-algorithms.md`/`docs/en/troubleshooting.md` now state
 the `:` vs `=` distinction explicitly. This finding is a direct
 demonstration of why this pass insisted on compiling and running every
 code example rather than trusting manual/model review alone.
@@ -229,15 +231,15 @@ negative (expected-failure) cases.
 | Clang Static Analyzer (`clang++ --analyze`) | All 6 files under `examples/` | Clean on 5/6; one `deadcode.DeadStores` warning in `test_km.cpp:130` (a decrypt-result assignment that was never subsequently read on the deliberate-failure path) — **fixed** in this pass (dropped the unused assignment) and re-analyzed clean |
 | AddressSanitizer + UndefinedBehaviorSanitizer (`-fsanitize=address,undefined -O0`) | `examples/test_pk.cpp` (rebuilt standalone) | Confirmed the SIGSEGV above is a real memory-safety violation (`SEGV` inside `_M_add_ref_copy`, a `shared_ptr` refcount operation on a corrupted pointer) — not run against the other 5 examples in this pass (they did not crash under a plain run, and a full ASan sweep of the whole library was out of scope for the time available) |
 | `cppcheck` / `clang-tidy` (dedicated C/C++ static analyzers) | — | **Not run** — neither is installed, and (unlike `bison`/`flex`/`libgmp-dev`) a working, correctly-linked `cppcheck`/`clang-tidy` install was not attempted via the same `apt-get download`-and-extract technique in the time available for this pass; Clang Static Analyzer (above, already present as part of the `clang` toolchain) was used as the available substitute |
-| Dependency CVE/vulnerability scan | `deps/openssl` (1.1.1-dev vendor snapshot), `deps/relic` (0.5.0), `deps/gtest` (1.8.0) | **Not run** — no network-based CVE feed lookup was performed; before deploying, check these exact vendored versions (OpenSSL 1.1.1 is past its own upstream EOL — see `docs/maintenance-and-migration.md`) against a current vulnerability database yourself |
+| Dependency CVE/vulnerability scan | `deps/openssl` (1.1.1-dev vendor snapshot), `deps/relic` (0.5.0), `deps/gtest` (1.8.0) | **Not run** — no network-based CVE feed lookup was performed; before deploying, check these exact vendored versions (OpenSSL 1.1.1 is past its own upstream EOL — see `docs/en/maintenance-and-migration.md`) against a current vulnerability database yourself |
 
 ## Documentation/example self-consistency checks performed
 
-- Every code example in `docs/use-case-guide.md` was kept in sync with,
+- Every code example in `docs/en/use-case-guide.md` was kept in sync with,
   and in most cases is a directly-annotated version of, a file under
   `examples/` that was actually compiled and run (this pass's
   UC1/UC2/UC4/UC5; UC3 explicitly flagged as broken, see above).
-- Every relative link between `docs/*.md`, `examples/README.md`,
+- Every relative link between `docs/en/*.md`, `examples/README.md`,
   `tests/examples/run_examples.sh`, and the three root-level companion
   documents was checked by inspection for a matching target.
 - API call signatures used in `docs/` and `examples/` were cross-checked
@@ -273,7 +275,7 @@ negative (expected-failure) cases.
 - **No dependency CVE scan was performed** (see table above).
 - **No side-channel, fuzzing, or broader dynamic-analysis sweep** was
   performed on the underlying library beyond the targeted ASan run above
-  — see `docs/security-considerations.md` for what this documentation
+  — see `docs/en/security-considerations.md` for what this documentation
   set does and does not claim about that.
 - **`cppcheck`/`clang-tidy` were not run** (see table above) — Clang
   Static Analyzer was used as the available substitute, but its coverage

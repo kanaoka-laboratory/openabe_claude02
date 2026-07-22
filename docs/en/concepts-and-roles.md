@@ -1,5 +1,7 @@
 # Concepts and Roles
 
+*[日本語](../ja/concepts-and-roles.md)*
+
 ## Actors
 
 | Actor | Runs | Holds | May hold | Must never hold | Trust level |

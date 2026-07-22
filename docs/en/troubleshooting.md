@@ -1,5 +1,7 @@
 # Troubleshooting
 
+*[日本語](../ja/troubleshooting.md)*
+
 Symptom-first index. For error-code detail, see
 [`errors-and-diagnostics.md`](errors-and-diagnostics.md); for build
 problems, see [`getting-started.md`](getting-started.md).

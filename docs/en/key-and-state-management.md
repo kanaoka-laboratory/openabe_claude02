@@ -1,5 +1,7 @@
 # Key and State Management
 
+*[日本語](../ja/key-and-state-management.md)*
+
 ## Key generation
 
 - **Master parameters (MPK/MSK):** `generateParams()` on an

@@ -1,5 +1,7 @@
 # Security Considerations
 
+*[日本語](../ja/security-considerations.md)*
+
 ## Threat model
 
 **In scope (the library defends against):**

@@ -1,5 +1,7 @@
 # OpenABE Developer Documentation
 
+*[日本語](../ja/index.md)*
+
 > **Scope note (read first):** This documentation set was written against the
 > repository state below. It documents what the *code and tests actually do*,
 > not what upstream marketing material or the bundled PDFs claim. Where a
@@ -16,9 +18,9 @@
 > | Documentation authored | 2026-07-22 |
 > | Build/verification environment | Ubuntu 24.04 container, g++ 13.3.0, OpenSSL 3.0.13, CMake 3.28.3, no `libgmp-dev`, no `flex`/`bison`, no root/sudo access |
 
-See [`VALIDATION_REPORT.md`](../VALIDATION_REPORT.md) for exactly what was
+See [`VALIDATION_REPORT.md`](../../VALIDATION_REPORT.md) for exactly what was
 and was not verified by building/running code in this environment, and
-[`DOCUMENTATION_EVIDENCE.md`](../DOCUMENTATION_EVIDENCE.md) for a claim-by-claim
+[`DOCUMENTATION_EVIDENCE.md`](../../DOCUMENTATION_EVIDENCE.md) for a claim-by-claim
 mapping from statements in these documents to source lines and tests.
 
 ## What OpenABE is
@@ -59,7 +61,7 @@ cryptography, ABE schemes, or elliptic curves.
   `src/abe/zcontextabe.cpp`, `src/zsymcrypto.cpp`).
 - Single-authority and (partially, at the low-level API only) multi-authority
   ABE. **Unconfirmed / not usable via the high-level API**: see
-  [`API_USABILITY_GAPS.md`](../API_USABILITY_GAPS.md) finding
+  [`API_USABILITY_GAPS.md`](../../API_USABILITY_GAPS.md) finding
   `MA-ABE-string-unsupported`.
 
 **Out of scope — OpenABE does *not* provide, and you must build these
@@ -157,6 +159,6 @@ before relying on `OpenPKEContext` for anything.
 | [`maintenance-and-migration.md`](maintenance-and-migration.md) | Versioning, deprecations, upgrade guidance |
 | [`troubleshooting.md`](troubleshooting.md) | Symptom → cause → fix |
 
-Root-level companion documents: [`DOCUMENTATION_EVIDENCE.md`](../DOCUMENTATION_EVIDENCE.md),
-[`VALIDATION_REPORT.md`](../VALIDATION_REPORT.md),
-[`API_USABILITY_GAPS.md`](../API_USABILITY_GAPS.md).
+Root-level companion documents: [`DOCUMENTATION_EVIDENCE.md`](../../DOCUMENTATION_EVIDENCE.md),
+[`VALIDATION_REPORT.md`](../../VALIDATION_REPORT.md),
+[`API_USABILITY_GAPS.md`](../../API_USABILITY_GAPS.md).

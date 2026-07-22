@@ -1,5 +1,7 @@
 # Errors and Diagnostics
 
+*[日本語](../ja/errors-and-diagnostics.md)*
+
 ## Two different failure signaling styles — know which one you're getting
 
 OpenABE mixes two error-reporting conventions, and mixing up which one a

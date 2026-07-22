@@ -1,5 +1,7 @@
 # Maintenance and Migration
 
+*[日本語](../ja/maintenance-and-migration.md)*
+
 ## Target version of this documentation
 
 `VERSION` file: `1.0.0`. Commit at time of writing:

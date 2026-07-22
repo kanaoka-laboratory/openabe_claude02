@@ -1,11 +1,13 @@
 # Use-Case Guide
 
+*[日本語](../ja/use-case-guide.md)*
+
 Each section below starts from "what you want to accomplish," gives **one**
 recommended API, and states when (if ever) an alternative applies. All code
 examples use the high-level `zcrypto_box` API
 (`src/include/openabe/zcrypto_box.h`) and match the runnable code under
 `examples/`. Full, runnable versions of every example here live in that
-directory; see [`examples/README.md`](../examples/README.md) for the
+directory; see [`examples/README.md`](../../examples/README.md) for the
 classification (Production-oriented / Minimal runnable / Educational /
 Test-only / Insecure) of each file.
 

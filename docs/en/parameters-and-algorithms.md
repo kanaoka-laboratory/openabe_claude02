@@ -1,5 +1,7 @@
 # Parameter and Algorithm Guide
 
+*[日本語](../ja/parameters-and-algorithms.md)*
+
 Legend: **Fixed** = not exposed as a choice anywhere in the high-level API
 (hardcoded); **Choosable** = you pass a value; **Choosable (low-level
 only)** = only reachable through classes below `zcrypto_box`, not through

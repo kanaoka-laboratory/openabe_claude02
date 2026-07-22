@@ -1,5 +1,7 @@
 # API Usability Gaps
 
+*[日本語](API_USABILITY_GAPS.ja.md)*
+
 Findings from reviewing `src/include/openabe/zcrypto_box.h` and its
 implementation (`src/zcrypto_box.cpp`), plus the classes it wraps, while
 writing the developer documentation in `docs/`. These are gaps that
@@ -99,7 +101,7 @@ possibility that the crash is specific to `zcrypto_box`'s wrapper or to
 this pass's example code — it reproduces from the library's own official
 test suite.
 
-**Mitigated by documentation:** Partially — `docs/use-case-guide.md`
+**Mitigated by documentation:** Partially — `docs/en/use-case-guide.md`
 (UC3) now carries a prominent warning and points here; this prevents a
 developer reading this documentation set from being surprised, but fixes
 nothing.
@@ -154,11 +156,11 @@ to make and this API does nothing to correct it.
 
 **Misuse likelihood:** High. This is exactly the shape of a real-world
 integration: generate keys once, persist MPK/MSK/user keys for later
-process starts (see `docs/use-case-guide.md` UC5) — the natural place to
+process starts (see `docs/en/use-case-guide.md` UC5) — the natural place to
 introduce a "just write the bytes to a file" bug.
 
-**Mitigated by documentation:** Partially — `docs/key-and-state-management.md`
-and `docs/use-case-guide.md` (UC5) now state this explicitly and
+**Mitigated by documentation:** Partially — `docs/en/key-and-state-management.md`
+and `docs/en/use-case-guide.md` (UC5) now state this explicitly and
 `examples/test_persist.cpp` demonstrates the minimum available mitigation
 (restrictive file permissions). This does not close the underlying gap.
 
@@ -213,8 +215,8 @@ trying to use multi-authority ABE, but for those developers it is a
 100%-reproducible dead end at the documented entry point.
 
 **Mitigated by documentation:** Yes, for developers who read this
-project's docs first — `docs/use-case-guide.md` and
-`docs/troubleshooting.md` now state this explicitly and point out that
+project's docs first — `docs/en/use-case-guide.md` and
+`docs/en/troubleshooting.md` now state this explicitly and point out that
 MA-ABE-related methods exist only on lower-level classes
 (`OpenABEContextCCA`/`OpenABEContextABE`, methods marked "iff KEM is
 MA-ABE"). This does not fix the header's own comment, which remains
@@ -273,7 +275,7 @@ stick with it, limiting exposure, but any codebase using both (e.g.
 per-message explicit key ID in one path, keystore-manager auto-selection
 in another) is exposed.
 
-**Mitigated by documentation:** Yes — `docs/errors-and-diagnostics.md`
+**Mitigated by documentation:** Yes — `docs/en/errors-and-diagnostics.md`
 and `examples/test_km.cpp`'s updated comments now state this explicitly
 and the example demonstrates catching both. This does not change the
 underlying inconsistency.
@@ -329,7 +331,7 @@ be specifically re-checked in this documentation pass to ensure
 `catch` blocks; this is exactly the kind of easy-to-miss detail a
 mechanical (RAII) guarantee would remove.
 
-**Mitigated by documentation:** Yes — `docs/concepts-and-roles.md` states
+**Mitigated by documentation:** Yes — `docs/en/concepts-and-roles.md` states
 the requirement explicitly, and every example in `examples/` in this pass
 was rewritten to call `ShutdownOpenABE()` on every path.
 
@@ -361,7 +363,7 @@ a new header-only convenience class without touching existing behavior.
 **Problem:** `OpenABECryptoContext::generateParams()` takes no
 parameters at all (`src/zcrypto_box.cpp:81-84`) — the pairing curve is
 always `DEFAULT_BP_PARAM` (`BN_P254`). A developer who, after reading
-`docs/security-considerations.md`'s note on BN-254's debated security
+`docs/en/security-considerations.md`'s note on BN-254's debated security
 margin, wants a different curve has no supported path via this class;
 they would need to bypass `zcrypto_box` entirely and construct an
 `OpenABEContextSchemeCCA` directly, which is not documented as a public
@@ -382,7 +384,7 @@ deployment's risk tolerance differs.
 this, and the ones who do are more likely to notice the limitation
 (rather than silently doing the wrong thing).
 
-**Mitigated by documentation:** Yes — `docs/parameters-and-algorithms.md`
+**Mitigated by documentation:** Yes — `docs/en/parameters-and-algorithms.md`
 states this is fixed and explains why no dangerous value is reachable
 instead of pretending a choice exists.
 
@@ -419,7 +421,7 @@ security implication.
 **Security impact:** None currently (the weak value is not reachable),
 but this is a latent risk for future maintainers.
 
-**Mitigated by documentation:** Yes — `docs/parameters-and-algorithms.md`
+**Mitigated by documentation:** Yes — `docs/en/parameters-and-algorithms.md`
 records exactly which enum values are and are not reachable today, as a
 tripwire for anyone modifying this mapping in the future.
 
@@ -442,7 +444,7 @@ character inside a string attribute name (`role:doctor`) but reserves `=`
 strictly for `name=NUMBER` (or a date-range form) — `name=word` is a
 syntax error. This was not a hypothetical concern: an earlier draft of
 this very documentation pass used `role=doctor`-style attributes
-throughout several `docs/*.md` files and `examples/test_persist.cpp`,
+throughout several `docs/en/*.md` files and `examples/test_persist.cpp`,
 and this was only caught by actually building and running the code (see
 `VALIDATION_REPORT.md`). The resulting error —
 `Driver::error ...: syntax error, unexpected '|', expecting an integer`,
@@ -461,8 +463,8 @@ reach for when writing a `key:value`-shaped attribute, and nothing in the
 error message redirects the developer to the correct `:` syntax. This
 documentation pass demonstrated the failure mode on itself.
 
-**Mitigated by documentation:** Yes — `docs/parameters-and-algorithms.md`
-and `docs/troubleshooting.md` now state the distinction and the exact
+**Mitigated by documentation:** Yes — `docs/en/parameters-and-algorithms.md`
+and `docs/en/troubleshooting.md` now state the distinction and the exact
 error text to search for.
 
 **Mitigated by a wrapper:** Partially — an application could

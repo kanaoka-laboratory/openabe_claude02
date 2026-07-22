@@ -1,0 +1,32 @@
+# パラメータとアルゴリズムのガイド
+
+*[English](../en/parameters-and-algorithms.md)*
+
+凡例: **固定** = 高レベルAPIのどこにも選択肢として公開されていない(ハードコード済み); **選択可能** = 値を渡せる; **選択可能(低レベルのみ)** = `zcrypto_box` より下位のクラスを経由した場合にのみ到達可能で、`OpenABECryptoContext`/`OpenPKEContext`/`OpenPKSIGContext` からは到達できない。
+
+「選択できること」と「選択が推奨されること」は同じではない。パラメータが選択可能な場合、実際に変更すべきかどうかを表に明記する。
+
+| 項目 | デフォルト値 | 推奨値 | 受け付けられる非デフォルト値 | 禁止・危険な値 | 変更すべきか | 根拠 |
+|---|---|---|---|---|---|---|
+| ABEペイロード暗号 | AES-256-GCM | 同じ(唯一の選択肢) | なし | — | **固定。** 設定項目自体が存在しない。 | `src/zsymcrypto.cpp:124`、`securitylevel == DEFAULT_AES_SEC_LEVEL` のときに常に `EVP_aes_256_gcm()` が選択される。他に `this->cipher` を設定する分岐はない。 |
+| 対称鍵長 | 256ビット(32バイト) | 同じ | なし(それ以外はコンストラクタが `OpenABE_ERROR_INVALID_LENGTH` を送出) | — | **固定**であり、構築時に強制される。 | `src/zsymcrypto.cpp:352-354`(`OpenABESymKeyHandleImpl` コンストラクタ)、`DEFAULT_SYM_KEY_BYTES = 32`(`zconstants.h:49`)。 |
+| GCM IV | 16バイト(`AES_BLOCK_SIZE`)、`encrypt()` 呼び出しごとに `RAND_bytes` で新規ランダム生成 | 同じ | なし — `zsymcrypto.h`/`.cpp` に呼び出し側からIVを指定できる経路は存在しない | IVの再利用は**絶対に**してはならない — だがこのAPIにはそもそも再利用する手段がなく、これは正しい設計である。 | **固定**であり、構造的に安全(このAPI経由での再利用は不可能)。 | `src/zsymcrypto.cpp:152-155`(`chooseRandomIV`)、223行目の `encrypt()` 内で無条件に呼び出される。 |
+| GCMタグ | 16バイト、平文を返す前に検証される | 同じ | なし | — | **固定。** | `src/zsymcrypto.cpp:290,334-343`(`EVP_DecryptFinal_ex` がタグ一致を報告しない限り `decrypt` は `false` を返す)。 |
+| ABEペアリング曲線 | `BN_P254`(`DEFAULT_BP_PARAM`) | 同じ、**ただし** BN-254の2016年以降のセキュリティマージンに関する独立した見解によりリスク許容度が変わる場合は例外 — `security-considerations.md` 参照 | `OpenABECryptoContext` 経由では選択不可 — `generateParams()` は曲線引数を一切受け取らない(`zcrypto_box.cpp:81-84`) | — | **高レベルAPIでは選択不可** — これはアプリケーションごとの判断ではなく、ライブラリレベルの設計上の制約である。異なるペアリング曲線が必要な場合は、このリポジトリのコード例の範囲外である低レベルAPI `OpenABEContextSchemeCCA::generateParams(paramsID, ...)` を直接使う必要がある。 | `src/include/openabe/openabe.h:161`; `src/*.cpp` 内のすべての呼び出し箇所が明示的に `DEFAULT_BP_PARAM` を渡している(`grep DEFAULT_BP_PARAM` 参照)。 |
+| PKE/PKSIG曲線(`ec_id`) | `"NIST_P256"` | 相互運用性のためには `"NIST_P256"`; パフォーマンスが許すならより大きなセキュリティマージンのために `"NIST_P384"`/`"NIST_P521"` | `"NIST_P384"`、`"NIST_P521"`、`"BN_P256"`、`"BN_P382"`(`OpenABE_convertStringToCurveID` が認識する文字列のみ) | それ以外の文字列は `generateParams()` で `OpenABE_ERROR_INVALID_PARAMS_ID` を送出する — これには `BN_P158` のようなより弱い曲線も含まれ、enumでは定義されている(`zconstants.h:80`)が文字列変換テーブルには受け付けられておらず、このコンストラクタ経路からは**到達不可能**である。 | 選択可能であり、デフォルトは妥当。脅威モデルが明確に128ビットを超える古典的安全性を要求し、かつパフォーマンスコストを計測済みの場合にのみP384/P521へ引き上げること。 | `src/include/openabe/zcrypto_box.h:142,174`(デフォルト引数)、`src/openabe.cpp:465-483`(`OpenABE_convertStringToCurveID`)。 |
+| `base64encode`(3つのコンテキストクラス共通) | `true` | テキストセーフな転送(ログ、JSON、設定ファイル)には `true`; 保存・転送経路がすでにバイナリセーフでエンコードのオーバーヘッドを省きたい場合のみ `false` | `true`/`false` | — | 選択可能で、どちらでもセキュリティ上の影響は小さい(秘匿ではなくエンコーディングの問題)。 | `src/include/openabe/zcrypto_box.h:85,142,174`。 |
+| パスワード保護付き鍵エクスポート | 高レベルAPIでは**利用不可** | 該当なし | — | `exportUserKey`/`exportSecretParams`/`exportPublicKey`/`exportPrivateKey` が何かを暗号化していると想定してはならない — 実際には暗号化しない。 | あなたが選べる項目ではない — これは高レベルAPIの欠落である。`API_USABILITY_GAPS.ja.md` 参照。 | `src/zcrypto_box.cpp` 内で `password` をgrepしても一致なし; 対照的に `src/abe/zcontextcca.cpp` と `src/pke/zcontextpke.cpp` はオプションのパスワードを受け付け、`encryptUnderPassword`/`decryptUnderPassword` に渡している。 |
+| 低レベルのパスワードベース鍵暗号化(`encryptUnderPassword`/`decryptUnderPassword`) | PBKDF2-HMAC-SHA256、10000回反復、呼び出しごとにランダムな32バイトソルト、AES-256-GCM | 現行のガイダンスに照らすとこれは**旧世代相当**のKDF反復回数と考えるべき(例えばOWASPの2023年の推奨値はPBKDF2-SHA256に対してはるかに高い); 高価値な鍵にこの経路を使う場合は、呼び出し前に独自のKDFストレッチングを追加することを検討せよ。 | `iterationCount` はデフォルト値を持つ `OpenABEPBKDF` の関数パラメータであり、低レベルの `zkdf.h` APIを直接呼び出した場合にのみ到達可能。より高レベルの `encryptUnderPassword` は常にデフォルト値を使用する。 | — | `zkdf.h` APIまで直接降りた場合にのみ選択可能。それ以外では10000に固定。 | `src/include/openabe/utils/zconstants.h:52`(`OpenABE_KDF_ITERATION_COUNT 10000`)、`src/utils/zcryptoutils.cpp:223-224`(`encryptUnderPassword` は反復回数を上書きせずに `OpenABEPBKDF` を呼び出す)。 |
+| 鍵/IV/ソルト用の乱数生成器(RNG) | OpenSSLの `RAND_bytes`(`OpenABERNG`、`zsymcrypto.cpp`・`zcryptoutils.cpp` 全体で使われるデフォルト) | 同じ | 代替のCTR_DRBG実装(`OpenABECTR_DRBG`、NIST SP 800-90A)が `zprng.h`/`.cpp` に存在するが、対称暗号化や鍵生成の経路がデフォルトで使うものでは**ない** | 独自のRNGを実装してライブラリに渡そうとしてはならない — そのための公式な拡張ポイントは存在せず、どのコード例もそれを必要としない。 | アプリケーションコードが触れるべきものではない。 | `src/tools/zprng.cpp:69-77`(`OpenABERNG::getRandomBytes` が `RAND_bytes` を呼び出す); `src/zsymcrypto.cpp:154`(`chooseRandomIV` も `OpenABERNG` を経由せず直接 `RAND_bytes` を呼び出す)。 |
+| 属性リストの区切り文字 | `|`(`ATTR_SEP`) | 同じ | 固定された文法トークン | 属性*名*自体の中に `|` を使ってはならない — これは区切り文字である。 | パーサーの文法で固定。 | `src/include/openabe/utils/zattributelist.h:38`(`#define ATTR_SEP '|'`)、文法定義 `src/zparser.yy`。 |
+| 文字列値("type: value")属性の区切り文字 | `:`(コロン。独立した文法演算子ではなく `LEAF` トークンのテキストの一部) | 数値でない属性には `:` を使う、例: `role:doctor` | — | **文字列値に `=` を使ってはならない**(例: `role=doctor`) — 文法上 `=` の後に許されるのは `name=NUMBER`(または日付範囲形式)のみであり、`=` の後に文字列を置くとパーサーの構文エラー("expecting an integer")になる。これは本パスで直接再現した。 | あなたが選ぶ余地はない — この文法バージョンで文字列値属性に使える区切り文字は `:` のみ。 | `src/zscanner.ll:74`(`LEAF` の正規表現は継続文字クラスに `:` を含む); `src/zparser.yy:184`(`attrlist: LEAF '=' number` — 文字列を右辺に取る生成規則は存在しない); 再現した失敗は `VALIDATION_REPORT.ja.md` に記録。 |
+| 数値の属性・ポリシー比較(`=`、`<`、`>`、`<=`、`>=`、`in`) | `name=NUMBER`(日付範囲形式も可) | 真に数値または日付の属性にのみ使用(例: `cli/README.md` にある `Floor=3`) | — | `name=word` を試みてはならない — 上の行を参照。 | どの属性を数値扱い・文字列扱いにするかはアプリケーション側の判断。 | `src/zparser.yy:121-190`(`number`、`policy`、`attrlist` の生成規則)。 |
+| ポリシーの論理演算子 | `and`、`or`、括弧、数値比較(`==`、`<=`、`>=`、`in`) | アクセスルールを表現できる最小のポリシーを使うこと; 深くネストしたポリシーは監査しにくくなるだけで、より安全になるわけではない | — | — | アプリケーションレベルの選択; ポリシーはレビュー可能な状態を保つこと。 | `src/zparser.yy` のトークン `EQ`、`LEQ`、`GEQ`、`IN`、`OF`。 |
+
+## 曲線・アルゴリズム識別子リファレンス
+
+`src/include/openabe/utils/zconstants.h` には `NIST_P256`、`NIST_P384`、`NIST_P521`、`BN_P158`、`BN_P254`、`BN_P256`、`BN_P382`、`BN_P638` のenum値が存在する — しかし `OpenABE_convertStringToCurveID`(`src/openabe.cpp:465-483`、`OpenPKEContext`/`OpenPKSIGContext` の `ec_id` 文字列引数が最終的に解決される先)を通じて名前で到達できるのは **`NIST_P256`、`NIST_P384`、`NIST_P521`、`BN_P256`、`BN_P382` のみ**である。`BN_P158`(より小さく弱い曲線)と、ABE専用の `DEFAULT_BP_PARAM` 経路以外での `BN_P638`/`BN_P254` は、どの文書化されたエントリポイントからも**曲線名文字列では選択不可能**である — これは意図的に提供された弱い選択肢というより、偶発的なデッドコード・内部専用利用に見えるが、将来のバージョンでこの表が本ドキュメントの更新なしに変更される可能性があるためここに記載する(アップグレードする場合は `OpenABE_convertStringToCurveID` に対して再確認すること)。
+
+## 「選択可能だが選択すべきではないもの」
+
+このコードベースで特定された該当ケースは、正確にはゼロ件である。このバージョンの高レベル `zcrypto_box` APIで選択可能なパラメータはすべて、文字列変換の検証(曲線ID)を通過する危険な値が存在しないか、そもそもセキュリティ上重要な値の範囲を持たない(`base64encode`)。これは維持する価値のある意図的な設計特性である — 高レベルAPIに新しい設定項目を追加することを検討している場合は `API_USABILITY_GAPS.ja.md` を参照し、新しい項目もこの特性(型システム・文字列パーサーが受け付ける値はすべて安全に使える値でもあること)を維持するようにすること。

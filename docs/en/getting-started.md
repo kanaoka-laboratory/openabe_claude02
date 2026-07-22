@@ -1,5 +1,7 @@
 # Getting Started
 
+*[日本語](../ja/getting-started.md)*
+
 Target version: OpenABE `1.0.0` (`VERSION` file), commit
 `b8f9d3c8a2620c1185ca972248f7af39c1eae68c` on `master`.
 
@@ -13,7 +15,7 @@ Target version: OpenABE `1.0.0` (`VERSION` file), commit
 
 These are the platforms *documented* upstream. This documentation set was
 authored and validated with a real build and test run on **Ubuntu 24.04**
-(see [`VALIDATION_REPORT.md`](../VALIDATION_REPORT.md)) — newer than
+(see [`VALIDATION_REPORT.md`](../../VALIDATION_REPORT.md)) — newer than
 anything in the supported list above. With `libgmp-dev`, `flex`, and
 `bison` installed (step 3 below) and four minimal missing-`#include`
 fixes required by GCC 13's stricter header transitivity (documented in
@@ -107,7 +109,7 @@ New in this documentation pass: `examples/test_pksig.cpp` (digital
 signatures — confirmed working, including a deliberately-tampered-message
 negative case) and `examples/test_persist.cpp` (exporting/importing keys
 and parameters to files across process restarts — confirmed working) —
-see [`examples/README.md`](../examples/README.md).
+see [`examples/README.md`](../../examples/README.md).
 
 ## 6. Common introductory errors
 

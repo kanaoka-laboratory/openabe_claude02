@@ -1,11 +1,13 @@
 Examples
 ========
 
+*[日本語](README.ja.md)*
+
 This directory contains example code in various languages for using the high-level OpenABE zcrypto_box API.
 
-See [`../docs/use-case-guide.md`](../docs/use-case-guide.md) for a
+See [`../docs/en/use-case-guide.md`](../docs/en/use-case-guide.md) for a
 use-case-first walkthrough that these examples correspond to, and
-[`../docs/getting-started.md`](../docs/getting-started.md) to build and
+[`../docs/en/getting-started.md`](../docs/en/getting-started.md) to build and
 run them. All examples below are fail-closed: every `decrypt()`/`verify()`
 return value is checked explicitly, and `oabe::ZCryptoBoxException` is
 always caught and treated as a fatal error rather than ignored.
@@ -17,7 +19,7 @@ documentation review:
 
 | File | Classification | Demonstrates | Confirmed by actually running it |
 |---|---|---|---|
-| `test_cp.cpp` | Minimal runnable example | CP-ABE encrypt/decrypt round trip (docs/use-case-guide.md UC1) | ✅ Pass |
+| `test_cp.cpp` | Minimal runnable example | CP-ABE encrypt/decrypt round trip (docs/en/use-case-guide.md UC1) | ✅ Pass |
 | `test_kp.cpp` | Minimal runnable example | KP-ABE encrypt/decrypt round trip (UC2) | ✅ Pass |
 | `test_pk.cpp` | Minimal runnable example | Point-to-point public-key encryption (UC3) | ❌ **Segfaults** on the toolchain used to validate this repository (GCC 13.3.0/libstdc++ 13) — this is a library bug reproduced independently via the official `src/test_pke.cpp` suite too, not a defect in this example. See `VALIDATION_REPORT.md` and `API_USABILITY_GAPS.md` finding `pke-keygen-segfault-nist-p256` before relying on `OpenPKEContext`. |
 | `test_pksig.cpp` | Minimal runnable example | Digital signatures: sign/verify, including a deliberate tampered-message negative case (UC4) | ✅ Pass |
