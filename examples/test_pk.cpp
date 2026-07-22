@@ -24,12 +24,22 @@
 /// Public License. For more information on commerical licenses,
 /// visit <http://www.zeutro.com>.
 ///
-/// \brief  Example use of the OpenABE API with PKE
+/// \brief  Minimal runnable example: public-key encryption round trip.
+///
+/// Classification: Minimal runnable example (see examples/README.md).
+/// See docs/use-case-guide.md (UC3) for the fully-annotated version, and
+/// for guidance on when to use this instead of CP-ABE/KP-ABE.
+///
+/// KNOWN ISSUE (reproduced in this pass, not a bug in this example): on
+/// the toolchain used to validate this repository (GCC 13.3.0/libstdc++
+/// 13, Ubuntu 24.04), pke.keygen() below segfaults inside the library's
+/// EC group code (oabe::G_t::exp, src/zml/zelement_ec.cpp). See
+/// VALIDATION_REPORT.md and API_USABILITY_GAPS.md (finding
+/// pke-keygen-segfault-nist-p256) before relying on OpenPKEContext.
 ///
 
 #include <iostream>
 #include <string>
-#include <cassert>
 #include <openabe/openabe.h>
 #include <openabe/zsymcrypto.h>
 
@@ -43,19 +53,36 @@ int main(int argc, char **argv) {
 
   cout << "Testing PKE context" << endl;
 
-  OpenPKEContext pke;
+  try {
+    OpenPKEContext pke;
 
-  pke.keygen("user0");
+    pke.keygen("user0");
 
-  string pt1 = "hello world!", pt2, ct;
+    string pt1 = "hello world!", pt2, ct;
 
-  pke.encrypt("user0", pt1, ct);
+    bool enc_ok = pke.encrypt("user0", pt1, ct);
+    if (!enc_ok) {
+      cerr << "FATAL: PKE encryption failed." << endl;
+      ShutdownOpenABE();
+      return 1;
+    }
 
-  bool result = pke.decrypt("user0", ct, pt2);
+    // Fail-closed check -- see test_cp.cpp for why assert() must not be
+    // used for this.
+    bool result = pke.decrypt("user0", ct, pt2);
+    if (!result || pt1 != pt2) {
+      cerr << "FATAL: PKE decryption failed or produced a mismatched "
+              "plaintext -- refusing to use the result." << endl;
+      ShutdownOpenABE();
+      return 1;
+    }
 
-  assert(result && pt1 == pt2);
-
-  cout << "Recovered message: " << pt2 << endl;
+    cout << "Recovered message: " << pt2 << endl;
+  } catch (const oabe::ZCryptoBoxException &ex) {
+    cerr << "OpenABE usage error: " << ex.what() << endl;
+    ShutdownOpenABE();
+    return 1;
+  }
 
   ShutdownOpenABE();
 

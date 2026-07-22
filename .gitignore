@@ -1,0 +1,71 @@
+# Added as part of the crypto-docs-and-examples documentation pass.
+# No .gitignore previously existed in this repository; this one is based
+# on the actual build artifacts observed while attempting `make deps`,
+# `make -C relic`, and `make src` in a local validation environment (see
+# VALIDATION_REPORT.md), so that a routine build never risks polluting a
+# future `git status`/`git add` with generated files, vendored source
+# tarballs, or local install trees.
+
+# --- Vendored/downloaded third-party sources & their build trees ---
+deps/relic/relic-toolkit-*/
+deps/relic/*.tar.gz
+deps/relic/tmp*/
+deps/openssl/openssl-*/
+deps/openssl/*.tar.gz
+deps/gtest/googletest-*/
+deps/gtest/*.zip
+
+# --- Local (non-system) install prefixes created by `make deps`/`make install-deps` ---
+deps/root/
+root/
+
+# --- Generated parser/lexer sources (built from src/zparser.yy, src/zscanner.ll) ---
+src/zparser.tab.cc
+src/zparser.tab.hh
+src/zparser.output
+src/zscanner.cpp
+src/location.hh
+src/position.hh
+src/stack.hh
+
+# --- Compiled objects, static/shared libraries, debug bundles ---
+*.o
+*.a
+*.so
+*.so.*
+*.dSYM/
+
+# --- Built binaries (src/, cli/, examples/ — matches each Makefile's PROGRAMS/BINOBJS) ---
+src/test_libopenabe
+src/test_zml
+src/test_zml1
+src/test_zml2
+src/test_policy
+src/test_abe
+src/test_pke
+src/test_ske
+src/test_zsym
+src/test_keystore
+src/bench_libopenabe
+src/profile_libopenabe
+src/fuzz_policy
+src/fuzz_attrlist
+cli/oabe_setup
+cli/oabe_keygen
+cli/oabe_enc
+cli/oabe_dec
+examples/test_kp
+examples/test_cp
+examples/test_pk
+examples/test_km
+examples/test_pksig
+examples/test_persist
+
+# --- Ad hoc local test input/output (created by cli/run*.sh scripts) ---
+cli/*.key
+cli/plainOK.*
+cli/plainFail.*
+cli/input.txt
+
+# --- This documentation pass's own verification-run logs (not source) ---
+tests/examples/*.log

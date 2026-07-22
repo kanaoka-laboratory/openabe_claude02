@@ -24,12 +24,17 @@
 /// Public License. For more information on commerical licenses,
 /// visit <http://www.zeutro.com>.
 ///
-/// \brief  Example use of the OpenABE API with CP-ABE
+/// \brief  Minimal runnable example: CP-ABE encrypt/decrypt round trip.
+///
+/// Classification: Minimal runnable example (see examples/README.md).
+/// This is intentionally short, but every security-relevant check
+/// (decrypt() return value, exception handling, shutdown on every exit
+/// path) is still performed in full — see docs/use-case-guide.md (UC1)
+/// for the fully-annotated version of this same flow.
 ///
 
 #include <iostream>
 #include <string>
-#include <cassert>
 #include <openabe/openabe.h>
 #include <openabe/zsymcrypto.h>
 
@@ -43,21 +48,37 @@ int main(int argc, char **argv) {
 
   cout << "Testing CP-ABE context" << endl;
 
-  OpenABECryptoContext cpabe("CP-ABE");
+  try {
+    OpenABECryptoContext cpabe("CP-ABE");
 
-  string ct, pt1 = "hello world!", pt2;
+    string ct, pt1 = "hello world!", pt2;
 
-  cpabe.generateParams();
+    cpabe.generateParams();
 
-  cpabe.keygen("|attr1|attr2", "key0");
+    cpabe.keygen("|attr1|attr2", "key0");
 
-  cpabe.encrypt("attr1 and attr2", pt1, ct);
+    cpabe.encrypt("attr1 and attr2", pt1, ct);
 
-  bool result = cpabe.decrypt("key0", ct, pt2);
+    // decrypt() is fail-closed: it returns false (not an exception) when
+    // the key's attributes don't satisfy the policy, or the ciphertext
+    // was tampered with. NEVER rely on assert() for this check -- assert()
+    // is compiled out entirely when NDEBUG is defined (common in
+    // optimized/release builds), which would silently turn this into a
+    // fail-OPEN check that uses an unrecovered `pt2`.
+    bool result = cpabe.decrypt("key0", ct, pt2);
+    if (!result || pt1 != pt2) {
+      cerr << "FATAL: CP-ABE decryption failed or produced a mismatched "
+              "plaintext -- refusing to use the result." << endl;
+      ShutdownOpenABE();
+      return 1;
+    }
 
-  assert(result && pt1 == pt2);
-
-  cout << "Recovered message: " << pt2 << endl;
+    cout << "Recovered message: " << pt2 << endl;
+  } catch (const oabe::ZCryptoBoxException &ex) {
+    cerr << "OpenABE usage error: " << ex.what() << endl;
+    ShutdownOpenABE();
+    return 1;
+  }
 
   ShutdownOpenABE();
 

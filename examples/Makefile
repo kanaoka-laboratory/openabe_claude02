@@ -13,7 +13,7 @@ CXXFLAGS = $(CXX11FLAGS) $(OS_CXXFLAGS) -pthread -Wall -g -O2 -DSSL_LIB_INIT -I$
 LDFLAGS = -L${ZROOT}/deps/root/lib -L${ZROOT}/root/lib $(LOC_LIB)
 LIBS = -lcrypto -lrelic -lrelic_ec -lopenabe
 
-all: test_kp test_cp test_pk test_km
+all: test_kp test_cp test_pk test_km test_pksig test_persist
 
 test_kp: test_kp.o
 	$(CXX) -o test_kp $(CXXFLAGS) $(LDFLAGS) test_kp.cpp $(LIBS)
@@ -27,11 +27,19 @@ test_pk: test_pk.o
 test_km: test_km.o
 	$(CXX) -o test_km $(CXXFLAGS) $(LDFLAGS) test_km.cpp $(LIBS)
 
+test_pksig: test_pksig.o
+	$(CXX) -o test_pksig $(CXXFLAGS) $(LDFLAGS) test_pksig.cpp $(LIBS)
+
+test_persist: test_persist.o
+	$(CXX) -o test_persist $(CXXFLAGS) $(LDFLAGS) test_persist.cpp $(LIBS)
+
 test:
 	./test_kp
 	./test_cp
 	./test_pk
 	./test_km
+	./test_pksig
+	./test_persist
 
 clean:
-	rm -rf *.o *.dSYM test_kp test_cp test_pk test_km
+	rm -rf *.o *.dSYM test_kp test_cp test_pk test_km test_pksig test_persist

@@ -24,12 +24,14 @@
 /// Public License. For more information on commerical licenses,
 /// visit <http://www.zeutro.com>.
 ///
-/// \brief  Example use of the OpenABE API with KP-ABE
+/// \brief  Minimal runnable example: KP-ABE encrypt/decrypt round trip.
+///
+/// Classification: Minimal runnable example (see examples/README.md).
+/// See docs/use-case-guide.md (UC2) for the fully-annotated version.
 ///
 
 #include <iostream>
 #include <string>
-#include <cassert>
 #include <openabe/openabe.h>
 #include <openabe/zsymcrypto.h>
 
@@ -43,21 +45,33 @@ int main(int argc, char **argv) {
 
   cout << "Testing KP-ABE context" << endl;
 
-  OpenABECryptoContext kpabe("KP-ABE");
+  try {
+    OpenABECryptoContext kpabe("KP-ABE");
 
-  string ct, pt1 = "hello world!", pt2;
+    string ct, pt1 = "hello world!", pt2;
 
-  kpabe.generateParams();
+    kpabe.generateParams();
 
-  kpabe.keygen("attr1 and attr2", "key0");
+    kpabe.keygen("attr1 and attr2", "key0");
 
-  kpabe.encrypt("|attr1|attr2", pt1, ct);
+    kpabe.encrypt("|attr1|attr2", pt1, ct);
 
-  bool result = kpabe.decrypt("key0", ct, pt2);
+    // Fail-closed check -- see test_cp.cpp for why assert() must not be
+    // used for this.
+    bool result = kpabe.decrypt("key0", ct, pt2);
+    if (!result || pt1 != pt2) {
+      cerr << "FATAL: KP-ABE decryption failed or produced a mismatched "
+              "plaintext -- refusing to use the result." << endl;
+      ShutdownOpenABE();
+      return 1;
+    }
 
-  assert(result && pt1 == pt2);
-
-  cout << "Recovered message: " << pt2 << endl;
+    cout << "Recovered message: " << pt2 << endl;
+  } catch (const oabe::ZCryptoBoxException &ex) {
+    cerr << "OpenABE usage error: " << ex.what() << endl;
+    ShutdownOpenABE();
+    return 1;
+  }
 
   ShutdownOpenABE();
 
